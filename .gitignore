@@ -351,3 +351,7 @@ MigrationBackup/
 
 # JetBrains IDEs (Rider)
 .idea/
+
+# Exclude ShadowMTPLib from filtering
+!external/*.nupkg
+!external/*.snupkg

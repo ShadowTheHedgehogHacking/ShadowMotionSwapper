@@ -2,23 +2,36 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <RollForward>LatestMajor</RollForward>
-    <LangVersion>latest</LangVersion>
+    <LangVersion>14</LangVersion>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <Authors>dreamsyntax</Authors>
     <Company>ShadowTheHedgehogHacking</Company>
-    <Copyright>2021-2024</Copyright>
-    <Version>$(VersionPrefix)1.4.0</Version>
+    <Copyright>2021-2026</Copyright>
+    <Version>$(VersionPrefix)1.6.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Ookii.Dialogs.Wpf" Version="5.0.1" />
+    <PackageReference Include="ShadowMTPLib" Version="1.2.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\ShadowMTPSharp\MTPLib\MTPLib.csproj" />
-  </ItemGroup>
+  <PropertyGroup>
+    <ShadowMTPLibSymbolPackage>$(MSBuildThisFileDirectory)..\external\ShadowMTPLib.1.2.0.snupkg</ShadowMTPLibSymbolPackage>
+    <ShadowMTPLibSymbolDir>$(BaseIntermediateOutputPath)ShadowMTPLib.symbols\</ShadowMTPLibSymbolDir>
+  </PropertyGroup>
+
+  <Target Name="ExtractShadowMTPLibSymbols" BeforeTargets="CopyFilesToOutputDirectory"
+          Condition="Exists('$(ShadowMTPLibSymbolPackage)')"
+          Inputs="$(ShadowMTPLibSymbolPackage)" Outputs="$(ShadowMTPLibSymbolDir)lib\netstandard2.0\MTPLib.pdb">
+    <Unzip SourceFiles="$(ShadowMTPLibSymbolPackage)" DestinationFolder="$(ShadowMTPLibSymbolDir)" OverwriteReadOnlyFiles="true" />
+  </Target>
+
+  <Target Name="CopyShadowMTPLibSymbols" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="Exists('$(ShadowMTPLibSymbolDir)lib\netstandard2.0\MTPLib.pdb')">
+    <Copy SourceFiles="$(ShadowMTPLibSymbolDir)lib\netstandard2.0\MTPLib.pdb" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>
