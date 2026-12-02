@@ -1,4 +1,6 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -6,15 +8,14 @@ using System.Windows.Data;
 using MTPLib;
 
 namespace ShadowMotionSwapper {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
+
     public partial class MainWindow : Window {
 
         MotionPackage targetPackage, donorPackage;
         ICollectionView displayTargetPackage, displayDonorPackage;
         Window swapLog;
         string log;
+        string targetFileName, donorFileName;
 
         public MainWindow() {
             InitializeComponent();
@@ -26,10 +27,6 @@ namespace ShadowMotionSwapper {
                 return;
             var targetEntry = targetPackage.Entries[listBoxTarget.SelectedIndex];
             var donorEntry = donorPackage.Entries[listBoxDonor.SelectedIndex];
-
-            // TODO: Add additional conditionals to allow:
-            // - Copy name from donor (generally bad idea)
-
 
             if (checkboxCopyProps.IsChecked == true) {
                 log += "REPLACED " + targetEntry.FileName + "\nWITH " + donorEntry.FileName + "\nAND used props from " + donorEntry.FileName + "\n\n";
@@ -58,6 +55,22 @@ namespace ShadowMotionSwapper {
             }
             if (dialog.FileName != "") {
                 File.WriteAllBytes(dialog.FileName, targetPackage.ToMtp());
+                if (checkboxSaveLogs.IsChecked == true)
+                {
+                    SaveLog();
+                }
+            }
+        }
+
+        private void SaveLog() {
+            if (string.IsNullOrEmpty(log))
+                return;
+            var timestamp = DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss", CultureInfo.InvariantCulture);
+            var logName = $"{timestamp}-{donorFileName ?? ""}-to-{targetFileName}.txt";
+            try {
+                File.WriteAllText(Path.Combine(AppContext.BaseDirectory, logName), log);
+            } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+                MessageBox.Show("log failed:\n" + ex.Message, "Error");
             }
         }
 
@@ -144,6 +157,7 @@ namespace ShadowMotionSwapper {
             }
             var data = File.ReadAllBytes(dialog.FileName);
             targetPackage = MotionPackage.FromMtp(data);
+            targetFileName = Path.GetFileNameWithoutExtension(dialog.FileName);
             displayTargetPackage = CollectionViewSource.GetDefaultView(targetPackage.Entries);
             listBoxTarget.ItemsSource = displayTargetPackage;
         }
@@ -161,6 +175,7 @@ namespace ShadowMotionSwapper {
             }
             var data = File.ReadAllBytes(dialog.FileName);
             donorPackage = MotionPackage.FromMtp(data);
+            donorFileName = Path.GetFileNameWithoutExtension(dialog.FileName);
             displayDonorPackage = CollectionViewSource.GetDefaultView(donorPackage.Entries);
             listBoxDonor.ItemsSource = displayDonorPackage;
         }
