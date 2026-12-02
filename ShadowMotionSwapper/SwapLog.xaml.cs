@@ -10,6 +10,7 @@ namespace ShadowMotionSwapper
         public SwapLog(string log)
         {
             InitializeComponent();
+            DarkTitleBar.Apply(this);
             TextBox_SwapLog.Text = log;
         }
 

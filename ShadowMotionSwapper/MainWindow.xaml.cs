@@ -18,6 +18,7 @@ namespace ShadowMotionSwapper {
 
         public MainWindow() {
             InitializeComponent();
+            DarkTitleBar.Apply(this);
         }
 
         private void buttonMap_Click(object sender, RoutedEventArgs e) {
